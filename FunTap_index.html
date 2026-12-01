@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10162d">
+<title>FunTap Games — मुफ्त मिनी गेम्स</title>
+<style>
+:root{--bg:#0b1022;--panel:#171f3b;--panel2:#202a4c;--text:#f5f7ff;--muted:#aeb8d4;--accent:#8b5cf6;--green:#19c37d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:linear-gradient(140deg,#0b1022,#111b3c);color:var(--text)}
+header{max-width:1000px;margin:auto;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:900;font-size:1.35rem}.logo span{color:#22c995}
+nav a{color:#fff;text-decoration:none;background:var(--panel);padding:10px 14px;border-radius:14px;margin-left:6px}
+main{max-width:1000px;margin:auto;padding:8px 16px 40px}
+.hero{background:linear-gradient(145deg,#1a2445,#151d38);border:1px solid #303b61;border-radius:28px;padding:32px 20px;text-align:center}
+h1{font-size:clamp(1.8rem,5vw,3rem);margin:8px 0 12px}
+p{color:var(--muted);line-height:1.65}
+.pills{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0}
+.pill{background:#263354;border:1px solid #354568;border-radius:30px;padding:10px 14px}
+button{border:0;background:var(--accent);color:white;font-weight:750;padding:12px 18px;border-radius:14px;font-size:1rem;cursor:pointer}
+button:active{transform:scale(.98)}button.secondary{background:#34415f}button.green{background:var(--green);color:#082016}
+h2{margin:28px 0 14px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card,.gamebox{background:var(--panel);border:1px solid #293656;border-radius:22px;padding:20px}
+.card .emoji{font-size:2.7rem}.card h3{margin:8px 0}.card p{min-height:54px}
+.gamebox{margin-top:16px;display:none;text-align:center}.gamebox.active{display:block}
+.big{font-size:2.4rem;font-weight:900;margin:15px}
+.tap-area{width:min(220px,70vw);height:min(220px,70vw);border-radius:50%;background:linear-gradient(145deg,#9b6aff,#6335d8);margin:18px auto;display:grid;place-items:center;font-size:2rem;touch-action:manipulation}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:14px auto}
+.tile{min-height:65px;background:var(--panel2);border-radius:12px;font-size:1.7rem;padding:8px;display:grid;place-items:center}
+.tile.revealed,.tile.matched{background:#344766}
+input{width:100%;max-width:200px;background:#0c1328;border:1px solid #3a496b;color:white;padding:12px;border-radius:12px;font-size:1rem}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:480px){header{padding:14px}nav a{padding:9px 10px} .hero{padding:26px 16px} .card,.gamebox{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="logo">FunTap <span>Games</span> 🎮</div><nav><a href="#home">घर</a><a href="#games">खेल</a></nav></header>
+<main id="home">
+<section class="hero"><h1>खेलें। चुनौती दें। दोहराएँ।</h1>
+<p>आपके फोन और कंप्यूटर के लिए बने छोटे, मुफ्त मिनी गेम्स। डाउनलोड की जरूरत नहीं—बस टैप करें और खेलें!</p>
+<div class="pills"><span class="pill">📱 मोबाइल के अनुकूल</span><span class="pill">🆓 खेलने के लिए मुफ्त</span><span class="pill">⚡ त्वरित खेल</span></div>
+<button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">एक खेल चुनें</button></section>
+<h2 id="games">अपना खेल चुनें</h2>
+<div class="games">
+<article class="card"><div class="emoji">👆</div><h3>टैप चैलेंज</h3><p>15 सेकंड में जितनी तेजी से हो सके टैप करें। अपना हाई स्कोर तोड़ें!</p><button onclick="startTap()">खेलें</button></article>
+<article class="card"><div class="emoji">🧠</div><h3>मेमोरी फ्लिप</h3><p>इमोजी के जोड़े खोजें। अपनी याददाश्त को चुनौती दें!</p><button onclick="startMemory()">खेलें</button></article>
+<article class="card"><div class="emoji">🔢</div><h3>नंबर गेस</h3><p>1 से 100 के बीच छिपी संख्या का अनुमान लगाएँ।</p><button onclick="startGuess()">खेलें</button></article>
+</div>
+<section class="gamebox" id="tapgame"><h2>👆 टैप चैलेंज</h2><p id="tapstatus">शुरू करने के लिए बटन दबाएँ।</p><div class="big" id="tapcount">0</div><div class="tap-area" id="taparea" onclick="tapHit()">टैप!</div><button onclick="beginTapRound()">15 सेकंड शुरू करें</button><button class="secondary" onclick="hideGames()">बंद करें</button></section>
+<section class="gamebox" id="memorygame"><h2>🧠 मेमोरी फ्लिप</h2><p id="memstatus">समान इमोजी के जोड़े मिलाएँ।</p><div class="grid" id="memgrid"></div><button class="secondary" onclick="startMemory()">फिर से खेलें</button><button class="secondary" onclick="hideGames()">बंद करें</button></section>
+<section class="gamebox" id="guessgame"><h2>🔢 नंबर गेस</h2><p>1 से 100 के बीच नंबर सोचें और अनुमान लगाएँ।</p><input id="guessinput" type="number" min="1" max="100" placeholder="अपना नंबर लिखें"><p id="guessstatus">आप कितने प्रयास में खोजेंगे?</p><button onclick="submitGuess()">अनुमान लगाएँ</button><button class="secondary" onclick="startGuess()">नया नंबर</button><button class="secondary" onclick="hideGames()">बंद करें</button></section>
+</main><footer>FunTap Games · मुफ्त ब्राउज़र गेम्स</footer>
+<script>
+let tapCount=0,tapTime=null,tapRunning=false,secret=0,tries=0,memCards=[],first=null,lock=false,matched=0;
+function showGame(id){hideGames();document.getElementById(id).classList.add('active');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'center'})}
+function hideGames(){document.querySelectorAll('.gamebox').forEach(x=>x.classList.remove('active'))}
+function startTap(){showGame('tapgame');tapCount=0;tapRunning=false;document.getElementById('tapcount').textContent='0';document.getElementById('tapstatus').textContent='शुरू करने के लिए बटन दबाएँ।'}
+function beginTapRound(){tapCount=0;tapRunning=true;document.getElementById('tapcount').textContent='0';document.getElementById('tapstatus').textContent='तेजी से टैप करें! 15 सेकंड बाकी';clearTimeout(tapTime);tapTime=setTimeout(()=>{tapRunning=false;document.getElementById('tapstatus').textContent='समय खत्म! आपका स्कोर: '+tapCount+' टैप';},15000)}
+function tapHit(){if(!tapRunning)return;tapCount++;document.getElementById('tapcount').textContent=tapCount}
+function startMemory(){showGame('memorygame');const emojis=['🍎','🚀','🐱','🌟','🎈','🍀','⚽','🎵'];memCards=[...emojis,...emojis].sort(()=>Math.random()-.5);first=null;lock=false;matched=0;document.getElementById('memstatus').textContent='जोड़े मिलाएँ';const grid=document.getElementById('memgrid');grid.innerHTML='';memCards.forEach((e,i)=>{const b=document.createElement('button');b.className='tile';b.textContent='❔';b.dataset.i=i;b.onclick=()=>flip(b,e);grid.appendChild(b)})}
+function flip(btn,e){if(lock||btn.classList.contains('matched')||btn.classList.contains('revealed'))return;btn.textContent=e;btn.classList.add('revealed');if(!first){first={btn,e};return}if(first.e===e){btn.classList.add('matched');first.btn.classList.add('matched');first.btn.classList.remove('revealed');btn.classList.remove('revealed');matched+=2;first=null;if(matched===memCards.length)document.getElementById('memstatus').textContent='🎉 सभी जोड़े मिल गए!';}else{const old=first;first=null;lock=true;setTimeout(()=>{btn.textContent='❔';btn.classList.remove('revealed');old.btn.textContent='❔';old.btn.classList.remove('revealed');lock=false},700)}}
+function startGuess(){showGame('guessgame');secret=Math.floor(Math.random()*100)+1;tries=0;document.getElementById('guessinput').value='';document.getElementById('guessstatus').textContent='नया नंबर चुन लिया है—अनुमान लगाएँ!'}
+function submitGuess(){const v=Number(document.getElementById('guessinput').value);if(!v||v<1||v>100){document.getElementById('guessstatus').textContent='1 से 100 के बीच नंबर लिखें।';return}tries++;if(v===secret){document.getElementById('guessstatus').textContent='🎉 सही! '+tries+' प्रयास में खोज लिया।';}else document.getElementById('guessstatus').textContent=v<secret?'और बड़ा नंबर सोचें! (प्रयास: '+tries+')':'और छोटा नंबर सोचें! (प्रयास: '+tries+')'}
+</script>
+</body>
+</html>
